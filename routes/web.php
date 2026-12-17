@@ -10,7 +10,7 @@ Route::match(['get', 'post'], 'login', function () {
     if (request()->isMethod('get')) {
         return session('org') ? redirect('/events') : view('panel', ['page' => 'login']);
     }
-    $o = is_string(request('email')) ? DB::table('organizers')->where('email', request('email'))->first() : null;
+    $o = is_string(request('email')) ? DB::table('organizers')->whereRaw('lower(email) = ?', [strtolower(trim(request('email')))])->first() : null;
     if (! $o || ! is_string(request('password')) || ! password_verify(request('password'), $o->password_hash)) {
         return redirect('/login')->withErrors(['email' => 'Email or password not correct'])->withInput(request()->only('email'));
     }
@@ -119,3 +119,4 @@ Route::match(['get', 'post'], 'events/{event?}/{kind?}/{item?}', function ($even
         return redirect('/events/'.($event ?? $id))->with('success',ucfirst($kind).' successfully '.($row ? 'updated' : 'created'));
     }, 5);
 })->where(['event' => 'create|[1-9][0-9]*', 'item' => '[1-9][0-9]*']);
+

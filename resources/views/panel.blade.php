@@ -28,6 +28,25 @@
 <label>Email<input class="form-control" name="email" type="email" autocomplete="username" value="{{old('email')}}" required></label>
 <label>Password<input class="form-control" name="password" type="password" autocomplete="current-password" required></label>
 <button>Sign in</button>
+@if(app()->environment('local') && in_array(request()->ip(), ['127.0.0.1', '::1'], true))
+<div class="demo-picker">
+<small>Fill demo credentials</small>
+@foreach([1,2] as $number)
+<button type="button" class="soft" data-demo="{{$number}}">Demo {{$number}}</button>
+@endforeach
+</div>
+<script>
+document.querySelectorAll('[data-demo]').forEach(button => {
+    button.addEventListener('click', () => {
+        const number = button.dataset.demo;
+        button.form.elements.email.value = 'demo' + number + '@worldskills.org';
+        button.form.elements.password.value = 'demopass' + number;
+        document.querySelector('.login .alert-danger')?.remove();
+        button.form.querySelector('button:not([type])').focus();
+    });
+});
+</script>
+@endif
 </form>
 @elseif($page==='list')
 <header class="mast"><div><small>WORLDSKILLS / ORGANIZER</small><h1>Manage events</h1></div><a class="btn" href="/events/create"><img src="/lucide/plus.svg" alt=""> Create new event</a></header>
@@ -127,3 +146,4 @@ rule.onchange=toggle;toggle()
 </div></section>
 @endif
 </main></body></html>
+
